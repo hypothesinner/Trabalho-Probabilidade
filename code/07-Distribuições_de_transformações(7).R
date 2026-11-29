@@ -8,6 +8,19 @@ p_soma <- table(soma)
 p_soma <- p_soma/length(soma)
 p_soma
 
+grade_somas <- outer(0:6, 0:6, "+")
+p_soma_teorica <- tapply(dist_teorica, grade_somas, sum)
+
+gols_totais <- data.frame(
+  "Gols por partida" = 0:12,
+  "Observado" = round(as.numeric(c(p_soma, rep(0, 6))), 4),
+  "Teórico" = round(as.numeric(p_soma_teorica), 4),
+  "Diferença" = round(as.numeric(c(p_soma, rep(0, 6))) - as.numeric(p_soma_teorica), 4),
+  check.names = FALSE
+)
+
+gols_totais
+
 e_soma <- mean(soma)
 e_soma
 
@@ -20,6 +33,37 @@ diferenca <- mandantes - visitantes
 
 p_diferenca <- table(diferenca)/length(diferenca)
 p_diferenca
+
+prob_res_obs <- c(sum(p_diferenca[1:4]), p_diferenca[5], 
+                  sum(p_diferenca[6:9]))
+prob_res_obs
+
+grade_diferencas <- outer(0:6, 0:6, "-")
+p_sub_teorica <- tapply(dist_teorica, grade_diferencas, sum)
+p_sub_teorica
+prob_resultados_partidas_teorica <- c(sum(p_sub_teorica[1:6]), p_sub_teorica[7], 
+                                      sum(p_sub_teorica[8:13]))
+prob_resultados_partidas_teorica
+
+diferenca_partidas <- data.frame(
+  "Diferença de gols por partida" = -6:6,
+  "Observado" = round(as.numeric(c(rep(0, 2), p_diferenca, rep(0, 2))), 4),
+  "Teórico" = round(as.numeric(p_sub_teorica), 4),
+  "Diferença" = round(as.numeric(c(rep(0, 2), p_diferenca, rep(0, 2))) - as.numeric(p_sub_teorica), 4),
+  check.names = FALSE
+)
+
+diferenca_partidas
+
+resultados_partidas <- data.frame(
+  "Resultado da partida" = c("Vitória do Visitante", "Empate", "Vitória do Mandante"),
+  "Observado" = round(prob_res_obs, 4),
+  "Teórico" = round(prob_resultados_partidas_teorica, 4),
+  "Diferença" = round(prob_res_obs - prob_resultados_partidas_teorica, 4),
+  check.names = FALSE
+)
+
+resultados_partidas
 
 e_diferenca <- mean(diferenca)
 e_diferenca

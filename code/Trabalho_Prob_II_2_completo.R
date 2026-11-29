@@ -436,15 +436,228 @@ fig_sobreposta
 # probabilidade corresponde a 0 gols (39,08 %). Além disso, as probabilidades diminuem à medida em que o número de gols aumenta, 
 # indicando que resultados que apresentam muitos gols são menos prováveis.
 
+#Distribuições Condicionais
+
+#P(Y=y|X=x)
+
+p_cond_yx <- prob_x_y/as.vector(p_x)
+p_cond_yx
+
+p_cond_yx_teorica <- dist_teorica/prob_x_teorica
+
+#P(X=x|Y=y)
+
+p_cond_xy <- t(t(prob_x_y) / as.vector(p_y))
+p_cond_xy
+
+p_cond_xy_teorica <- t(t(dist_teorica) / as.vector(prob_y_teorica))
+p_cond_xy_teorica
+dist_teorica
+prob_x_y
+
+#Gráficos das condicionais
+
+#P(Y=y|X=x)
+
+#Empírica
+
+mat <- as.data.frame.table(p_cond_yx, responseName = "Prob")
+colnames(mat)[1:2] <- c("Eixo_X", "Eixo_Y")
+
+library(forcats)
+
+lim_max <- max(mat$Prob, na.rm = TRUE)
+
+ggplot(mat, aes(x = Eixo_Y, y = fct_rev(Eixo_X), fill = Prob)) +
+  geom_tile(color = "white", linewidth = 1.5) +
+  geom_text(
+    aes(
+      label = sprintf("%.2f", Prob),
+      color = Prob > lim_max * 0.55
+    ),
+    size = 4.5, fontface = "bold", show.legend = FALSE
+  ) +
+  scale_fill_viridis_c(
+    option = "mako",
+    direction = -1,            # claro = baixo, escuro = alto
+    limits = c(0, lim_max),
+    breaks = scales::pretty_breaks(6),
+    name = "P(Y = y | X = x)",
+    guide = guide_colorbar(barheight = unit(8, "cm"), barwidth = unit(0.6, "cm"))
+  ) +
+  scale_color_manual(values = c("grey15", "white")) +
+  labs(
+    title = "Distribuição Condicional Empírica P(Y = y | X = x)",
+    subtitle = "Distribuição do número de gols dos visitantes (Y), 
+    dado o número de gols dos mandantes (X = x)",
+    x = "Gols dos visitantes (Y)",
+    y = "Gols dos mandantes fixados (X = x)"
+  ) +
+  coord_fixed() +
+  theme_minimal(base_size = 13) +
+  theme(
+    panel.grid = element_blank(),
+    axis.text = element_text(face = "bold"),
+    plot.title = element_text(face = "bold"),
+    plot.subtitle = element_text(color = "grey30"),
+    legend.title = element_text(face = "bold")
+  )
+
+#Teórica
+
+
+mat <- as.data.frame.table(p_cond_yx_teorica, responseName = "Prob")
+colnames(mat)[1:2] <- c("Eixo_X", "Eixo_Y")
+
+lim_max <- max(mat$Prob, na.rm = TRUE)
+
+ggplot(mat, aes(x = Eixo_Y, y = fct_rev(Eixo_X), fill = Prob)) +
+  geom_tile(color = "white", linewidth = 1.5) +
+  geom_text(
+    aes(
+      label = sprintf("%.2f", Prob),
+      color = Prob > lim_max * 0.55
+    ),
+    size = 4.5, fontface = "bold", show.legend = FALSE
+  ) +
+  scale_fill_viridis_c(
+    option = "mako",
+    direction = -1,            # claro = baixo, escuro = alto
+    limits = c(0, lim_max),
+    breaks = scales::pretty_breaks(6),
+    name = "P(Y = y | X = x)",
+    guide = guide_colorbar(barheight = unit(8, "cm"), barwidth = unit(0.6, "cm"))
+  ) +
+  scale_color_manual(values = c("grey15", "white")) +
+  labs(
+    title = "Distribuição Condicional Teórica P(Y = y | X = x)",
+    subtitle = "Distribuição do número de gols dos visitantes (Y), 
+    dado o número de gols dos mandantes (X = x)",
+    x = "Gols dos visitantes (Y)",
+    y = "Gols dos mandantes fixados (X = x)"
+  ) +
+  coord_fixed() +
+  theme_minimal(base_size = 13) +
+  theme(
+    panel.grid = element_blank(),
+    axis.text = element_text(face = "bold"),
+    plot.title = element_text(face = "bold"),
+    plot.subtitle = element_text(color = "grey30"),
+    legend.title = element_text(face = "bold")
+  )
+
+#P(X=x|Y=y)
+
+#Empírica
+
+mat <- as.data.frame.table(p_cond_xy, responseName = "Prob")
+colnames(mat)[1:2] <- c("Eixo_X", "Eixo_Y")
+
+lim_max <- max(mat$Prob, na.rm = TRUE)
+
+ggplot(mat, aes(x = Eixo_Y, y = fct_rev(Eixo_X), fill = Prob)) +
+  geom_tile(color = "white", linewidth = 1.5) +
+  geom_text(
+    aes(
+      label = sprintf("%.2f", Prob),
+      color = Prob > lim_max * 0.55
+    ),
+    size = 4.5, fontface = "bold", show.legend = FALSE
+  ) +
+  scale_fill_viridis_c(
+    option = "mako",
+    direction = -1,            # claro = baixo, escuro = alto
+    limits = c(0, lim_max),
+    breaks = scales::pretty_breaks(6),
+    name = "P(X = x | Y = y)",
+    guide = guide_colorbar(barheight = unit(8, "cm"), barwidth = unit(0.6, "cm"))
+  ) +
+  scale_color_manual(values = c("grey15", "white")) +
+  labs(
+    title = "Distribuição Condicional Empírica P(X = x | Y = y)",
+    subtitle = "Distribuição do número de gols dos mandantes (X), 
+    dado o número de gols dos visitantes (Y = y)",
+    x = "Gols dos visitantes fixados (Y = y)",
+    y = "Gols dos mandantes (X)"
+  ) +
+  coord_fixed() +
+  theme_minimal(base_size = 13) +
+  theme(
+    panel.grid = element_blank(),
+    axis.text = element_text(face = "bold"),
+    plot.title = element_text(face = "bold"),
+    plot.subtitle = element_text(color = "grey30"),
+    legend.title = element_text(face = "bold")
+  )
+
+#Teórica
+
+
+mat <- as.data.frame.table(p_cond_xy_teorica, responseName = "Prob")
+colnames(mat)[1:2] <- c("Eixo_X", "Eixo_Y")
+
+lim_max <- max(mat$Prob, na.rm = TRUE)
+
+ggplot(mat, aes(x = Eixo_Y, y = fct_rev(Eixo_X), fill = Prob)) +
+  geom_tile(color = "white", linewidth = 1.5) +
+  geom_text(
+    aes(
+      label = sprintf("%.2f", Prob),
+      color = Prob > lim_max * 0.55
+    ),
+    size = 4.5, fontface = "bold", show.legend = FALSE
+  ) +
+  scale_fill_viridis_c(
+    option = "mako",
+    direction = -1,            # claro = baixo, escuro = alto
+    limits = c(0, lim_max),
+    breaks = scales::pretty_breaks(6),
+    name = "P(X = x | Y = y)",
+    guide = guide_colorbar(barheight = unit(8, "cm"), barwidth = unit(0.6, "cm"))
+  ) +
+  scale_color_manual(values = c("grey15", "white")) +
+  labs(
+    title = "Distribuição Condicional Teórica P(X = x | Y = y)",
+    subtitle = "Distribuição do número de gols dos mandantes (X), 
+    dado o número de gols dos visitantes (Y = y)",
+    x = "Gols dos visitantes fixados (Y)",
+    y = "Gols dos mandantes (X = x)"
+  ) +
+  coord_fixed() +
+  theme_minimal(base_size = 13) +
+  theme(
+    panel.grid = element_blank(),
+    axis.text = element_text(face = "bold"),
+    plot.title = element_text(face = "bold"),
+    plot.subtitle = element_text(color = "grey30"),
+    legend.title = element_text(face = "bold")
+  )
+
+
+
 ######## Distribuições de transformações ###############
 
 # SOMA
 
-soma <- mandantes + visitantes
+prob_x_y
 
+soma <- mandantes + visitantes
 p_soma <- table(soma)
 p_soma <- p_soma/length(soma)
 p_soma
+
+grade_somas <- outer(0:6, 0:6, "+")
+p_soma_teorica <- tapply(dist_teorica, grade_somas, sum)
+
+gols_totais <- data.frame(
+  "Gols por partida" = 0:12,
+  "Observado" = round(as.numeric(c(p_soma, rep(0, 6))), 4),
+  "Teórico" = round(as.numeric(p_soma_teorica), 4),
+  "Diferença" = round(as.numeric(c(p_soma, rep(0, 6))) - as.numeric(p_soma_teorica), 4),
+  check.names = FALSE
+)
+
+gols_totais
 
 e_soma <- mean(soma)
 e_soma
@@ -458,6 +671,37 @@ diferenca <- mandantes - visitantes
 
 p_diferenca <- table(diferenca)/length(diferenca)
 p_diferenca
+
+prob_res_obs <- c(sum(p_diferenca[1:4]), p_diferenca[5], 
+                  sum(p_diferenca[6:9]))
+prob_res_obs
+
+grade_diferencas <- outer(0:6, 0:6, "-")
+p_sub_teorica <- tapply(dist_teorica, grade_diferencas, sum)
+p_sub_teorica
+prob_resultados_partidas_teorica <- c(sum(p_sub_teorica[1:6]), p_sub_teorica[7], 
+                                sum(p_sub_teorica[8:13]))
+prob_resultados_partidas_teorica
+
+diferenca_partidas <- data.frame(
+  "Diferença de gols por partida" = -6:6,
+  "Observado" = round(as.numeric(c(rep(0, 2), p_diferenca, rep(0, 2))), 4),
+  "Teórico" = round(as.numeric(p_sub_teorica), 4),
+  "Diferença" = round(as.numeric(c(rep(0, 2), p_diferenca, rep(0, 2))) - as.numeric(p_sub_teorica), 4),
+  check.names = FALSE
+)
+
+diferenca_partidas
+
+resultados_partidas <- data.frame(
+  "Resultado da partida" = c("Vitória do Visitante", "Empate", "Vitória do Mandante"),
+  "Observado" = round(prob_res_obs, 4),
+  "Teórico" = round(prob_resultados_partidas_teorica, 4),
+  "Diferença" = round(prob_res_obs - prob_resultados_partidas_teorica, 4),
+  check.names = FALSE
+)
+
+resultados_partidas
 
 e_diferenca <- mean(diferenca)
 e_diferenca
@@ -508,7 +752,6 @@ mandante_apenas <- sum(mandantes > 0 & visitantes == 0)
 visitante_apenas <- sum(mandantes == 0 & visitantes > 0)
 
 nenhum_marcou <- sum(mandantes == 0 & visitantes == 0)
-
 
 
 tabela_gols <- data.frame(
@@ -563,6 +806,7 @@ medidas_resumo_md <- data.frame("Variável" = c("X*y", "X-Y"), "Média" = c(e_mu
 medidas_resumo_sd 
 medidas_resumo_ms 
 medidas_resumo_md
+
 
 # A média da soma dos gols foi de 2,45, indicando que em média, foram marcados aproximadamente 2,45 gols por partida. 
 # Já a média da diferença foi de 0,57, mostrando que os mandantes marcaram mais gols que os visitantes. 
